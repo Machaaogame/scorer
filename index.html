@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Machaao Score Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:#0d0d0d;color:#f0ece0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:32px}
+#app{max-width:560px;margin:0 auto;padding:12px}
+
+/* Score banner */
+.score-banner{background:linear-gradient(135deg,#f59e0b,#f97316);border-radius:16px;padding:18px 20px;text-align:center;margin-bottom:12px}
+.score-game{font-size:.7rem;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:rgba(0,0,0,.5);margin-bottom:2px}
+.score-label{font-size:.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(0,0,0,.5)}
+.score-num{font-size:4.5rem;font-weight:900;color:#111;line-height:1;font-variant-numeric:tabular-nums}
+
+/* Cards */
+.card{background:#1a1a1a;border:1px solid #252525;border-radius:12px;margin-bottom:10px;overflow:hidden}
+.card-hd{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.card-hd:active{background:rgba(255,255,255,.04)}
+.card-title{font-weight:700;font-size:.82rem;letter-spacing:.8px;text-transform:uppercase;color:#aaa}
+.chev{color:#444;font-size:.7rem;transition:transform .18s}
+.chev.open{transform:rotate(180deg)}
+.card-body{border-top:1px solid #222}
+.card-body.hide{display:none}
+.card-inner{padding:14px 16px}
+
+/* Form */
+select,input[type=text],input[type=number]{background:#111;color:#f0ece0;border:1px solid #303030;border-radius:8px;padding:10px 14px;font-size:1rem;width:100%;outline:none;-webkit-appearance:none;appearance:none}
+select:focus,input:focus{border-color:#f59e0b}
+.id-note{margin-top:9px;font-size:.78rem;color:#f59e0b;font-weight:600;min-height:1em}
+
+/* Prop list */
+#search-inp{margin-bottom:12px}
+.cat-sec{margin-bottom:6px}
+.cat-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;cursor:pointer;border-bottom:1px solid #232323;margin-bottom:6px;user-select:none}
+.cat-hd:active{opacity:.7}
+.cat-name{font-size:.72rem;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.cat-cnt{font-size:.68rem;color:#555;margin-right:6px}
+.cat-arr{font-size:.6rem;color:#555}
+.cat-body{}
+.cat-body.clps{display:none}
+.type-grp{margin-bottom:8px}
+.type-lbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;padding:2px 0 4px 10px;border-left:2px solid #252525}
+.prop-item{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:8px;cursor:pointer;margin-bottom:2px;min-height:44px;border:1px solid transparent;transition:background .1s}
+.prop-item:active{background:rgba(245,158,11,.1)}
+.prop-item.sel{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3)}
+.prop-item.fhide{display:none}
+.prop-item input[type=checkbox]{width:22px;height:22px;flex-shrink:0;accent-color:#f59e0b;cursor:pointer}
+.prop-name{flex:1;font-size:.88rem;line-height:1.2}
+.prop-badge{font-size:.68rem;font-weight:700;color:#555;white-space:nowrap}
+.prop-item.sel .prop-badge{color:#f59e0b}
+
+/* Inputs */
+.inp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inp-lbl{display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;margin-bottom:6px}
+input[type=number]{font-size:1.2rem;font-weight:700;text-align:center}
+.tadka-row{display:flex;align-items:center;gap:14px;padding:14px 0 2px}
+.tadka-row input[type=checkbox]{width:26px;height:26px;flex-shrink:0;accent-color:#f59e0b;cursor:pointer}
+.tadka-lbl{font-weight:700;font-size:1rem;cursor:pointer;flex:1}
+.tadka-val{font-size:.78rem;color:#666;font-weight:600}
+
+/* Breakdown */
+.bd-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #1e1e1e;font-size:.88rem}
+.bd-row:last-child{border-bottom:none}
+.bd-key{color:#bbb}
+.bd-v{font-weight:700;font-variant-numeric:tabular-nums;min-width:36px;text-align:right}
+.bd-v.pos{color:#4ade80}
+.bd-v.neg{color:#f87171}
+.bd-v.zer{color:#444}
+.bd-sub{font-size:.73rem;color:#666;padding:2px 0 7px 12px;border-left:2px solid #222;margin-left:2px}
+.bd-sub-ln{padding:1px 0}
+.bd-pp{display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px;font-weight:700;color:#f59e0b;font-size:1rem;border-top:1px solid #2a2a2a;margin-top:4px}
+.bd-total{display:flex;align-items:center;justify-content:space-between;padding:12px 0 4px;font-weight:900;font-size:1.5rem;color:#f59e0b;border-top:2px solid #f59e0b;margin-top:6px}
+
+/* Reset */
+#reset-btn{width:100%;padding:14px;background:transparent;border:2px solid #7f1d1d;color:#f87171;border-radius:10px;font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;cursor:pointer;margin-top:4px}
+#reset-btn:active{background:rgba(248,113,113,.1)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="score-banner">
+    <div class="score-game">Machaao</div>
+    <div class="score-label">Total Score</div>
+    <div class="score-num" id="tot">0</div>
+  </div>
+
+  <!-- Identity -->
+  <div class="card">
+    <div class="card-hd" onclick="toggleCard(this)">
+      <span class="card-title">Identity</span><span class="chev open">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="card-inner">
+        <select id="id-sel" onchange="update()">
+          <option value="None">— None —</option>
+          <option value="Lawyer">Lawyer</option>
+          <option value="Entrepreneur">Entrepreneur</option>
+          <option value="Accountant">Accountant</option>
+          <option value="Teacher">Teacher</option>
+          <option value="Doctor">Doctor</option>
+          <option value="Politician">Politician</option>
+        </select>
+        <div class="id-note" id="id-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scoring Inputs -->
+  <div class="card">
+    <div class="card-hd" onclick="toggleCard(this)">
+      <span class="card-title">Scoring Inputs</span><span class="chev open">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="card-inner">
+        <div class="inp-grid">
+          <div>
+            <label class="inp-lbl" for="flex-i">Flex</label>
+            <input type="number" id="flex-i" value="0" min="0" oninput="update()">
+          </div>
+          <div>
+            <label class="inp-lbl" for="hflex-i">Hidden Flex</label>
+            <input type="number" id="hflex-i" value="0" oninput="update()">
+          </div>
+        </div>
+        <div class="tadka-row">
+          <input type="checkbox" id="tadka-cb" onchange="update()">
+          <label class="tadka-lbl" for="tadka-cb">Tadka Trophy</label>
+          <span class="tadka-val">+3 pts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Properties -->
+  <div class="card">
+    <div class="card-hd" onclick="toggleCard(this)">
+      <span class="card-title">Properties</span><span class="chev open">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="card-inner" style="padding-bottom:0">
+        <input type="text" id="search-inp" placeholder="Search by name or type…" oninput="filterProps()">
+      </div>
+      <div style="height:320px;overflow-y:auto;padding:0 16px 12px;-webkit-overflow-scrolling:touch">
+        <div id="prop-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breakdown -->
+  <div class="card">
+    <div class="card-hd" onclick="toggleCard(this)">
+      <span class="card-title">Score Breakdown</span><span class="chev open">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="card-inner" id="breakdown"></div>
+    </div>
+  </div>
+
+  <button id="reset-btn" onclick="resetAll()">↺ Reset Everything</button>
+</div>
+
+<script>
+'use strict';
+const PROPS=[
+  {name:"Paan Cho",           cat:"Essential",  type:"Paan Shop",       pp:1},
+  {name:"Never Thoo Late",    cat:"Essential",  type:"Paan Shop",       pp:1},
+  {name:"MKC Chai",           cat:"Essential",  type:"Chai Stall",      pp:1},
+  {name:"Not Kullad Than Me", cat:"Essential",  type:"Chai Stall",      pp:1},
+  {name:"Grocery K",          cat:"Essential",  type:"Food Mart",       pp:1},
+  {name:"M'Khaao",            cat:"Essential",  type:"Food Mart",       pp:1},
+  {name:"Pharma Ji",          cat:"Essential",  type:"Pharmacy",        pp:1},
+  {name:"Med Z",              cat:"Essential",  type:"Pharmacy",        pp:1},
+  {name:"Beer Ji",            cat:"Essential",  type:"Liquor Shop",     pp:1},
+  {name:"Theka Look",         cat:"Essential",  type:"Liquor Shop",     pp:1},
+  {name:"Petrol Pimp",        cat:"Essential",  type:"Petrol Station",  pp:2},
+  {name:"Beandaas",           cat:"Social",     type:"Coffee Shop",     pp:1},
+  {name:"MarrJava",           cat:"Social",     type:"Coffee Shop",     pp:1},
+  {name:"Send Noodles",       cat:"Social",     type:"Restaurant",      pp:1},
+  {name:"10-Doori",           cat:"Social",     type:"Restaurant",      pp:1},
+  {name:"Apna Tap",           cat:"Social",     type:"Brewpub",         pp:1},
+  {name:"Bar Baddie",         cat:"Social",     type:"Brewpub",         pp:1},
+  {name:"LND Fitness",        cat:"Social",     type:"Fitness Centre",  pp:1},
+  {name:"Chu+ Fitness",       cat:"Social",     type:"Fitness Centre",  pp:1},
+  {name:"Casa Ganza",         cat:"Social",     type:"Nightclub",       pp:1},
+  {name:"Club Nashé",         cat:"Social",     type:"Nightclub",       pp:1},
+  {name:"CineBaap",           cat:"Social",     type:"Cinema",          pp:2},
+  {name:"BSDK Heights",       cat:"Residential",type:"Studio",          pp:1},
+  {name:"Cozy Cozy",          cat:"Residential",type:"Studio",          pp:1},
+  {name:"Tud-T Homes",        cat:"Residential",type:"Builder Floor",   pp:1},
+  {name:"YoYo Floors",        cat:"Residential",type:"Builder Floor",   pp:1},
+  {name:"EcoPark",            cat:"Residential",type:"Apartment",       pp:1},
+  {name:"Khareedlias",        cat:"Residential",type:"Apartment",       pp:1},
+  {name:"Glodus Villa",       cat:"Residential",type:"Villa",           pp:1},
+  {name:"Udaao Villa",        cat:"Residential",type:"Villa",           pp:1},
+  {name:"Bada Ghoda Farmhouse",cat:"Residential",type:"Farmhouse",      pp:1},
+  {name:"Bandhan Farmhouse",  cat:"Residential",type:"Farmhouse",       pp:1},
+  {name:"Cloud 69 Penthouse", cat:"Residential",type:"Penthouse",       pp:2},
+  {name:"Show My Book Store", cat:"Commercial", type:"Book Store",      pp:1},
+  {name:"Pusstak Book Store", cat:"Commercial", type:"Book Store",      pp:1},
+  {name:"Stree+Wear Clothing",cat:"Commercial", type:"Clothing Store",  pp:1},
+  {name:"Run.D.Way Clothing", cat:"Commercial", type:"Clothing Store",  pp:1},
+  {name:"Ghar Ka Samaan",     cat:"Commercial", type:"Furniture Store", pp:1},
+  {name:"Wood Rather",        cat:"Commercial", type:"Furniture Store", pp:1},
+  {name:"Ghaatak Electronics",cat:"Commercial", type:"Hardware Store",  pp:1},
+  {name:"Hardwhere",          cat:"Commercial", type:"Hardware Store",  pp:1},
+  {name:"Gold Divva",         cat:"Commercial", type:"Jewellery Store", pp:1},
+  {name:"KLPD Jewellers",     cat:"Commercial", type:"Jewellery Store", pp:1},
+  {name:"GMD Motors",         cat:"Commercial", type:"Automotive Store",pp:2},
+  {name:"Police Station",     cat:"Special",    type:"Police Station",  pp:0},
+  {name:"University",         cat:"Special",    type:"University",      pp:0},
+  {name:"Hospital",           cat:"Special",    type:"Hospital",        pp:0},
+  {name:"Crypto Tower",       cat:"Special",    type:"Crypto Tower",    pp:0},
+  {name:"Luxury Resort",      cat:"Special",    type:"Luxury Resort",   pp:0},
+  {name:"Temple",             cat:"Special",    type:"Temple",          pp:0},
+];
+
+const IDS={
+  None:null,
+  Lawyer:      {plus2:"Police Station",x2:"Paan Shop",   m1:"Liquor Shop",    note:"+2 per Police Station · ×2 Paan Shop PP · −1 per Liquor Shop"},
+  Entrepreneur:{plus2:"Luxury Resort", x2:"Coffee Shop", m1:"Nightclub",      note:"+2 per Luxury Resort · ×2 Coffee Shop PP · −1 per Nightclub"},
+  Accountant:  {plus2:"Crypto Tower",  x2:"Studio",      m1:"Fitness Centre", note:"+2 per Crypto Tower · ×2 Studio PP · −1 per Fitness Centre"},
+  Teacher:     {plus2:"University",    x2:"Book Store",  m1:"Farmhouse",      note:"+2 per University · ×2 Book Store PP · −1 per Farmhouse"},
+  Doctor:      {plus2:"Hospital",      x2:"Pharmacy",    m1:"Jewellery Store",note:"+2 per Hospital · ×2 Pharmacy PP · −1 per Jewellery Store"},
+  Politician:  {plus2:"Temple",        x2:"Brewpub",     m1:"Hardware Store", note:"+2 per Temple · ×2 Brewpub PP · −1 per Hardware Store"},
+};
+
+const MCATS=["Essential","Social","Commercial","Residential"];
+const CCLR={Essential:"#f59e0b",Social:"#2dd4bf",Commercial:"#a855f7",Residential:"#6095c8",Special:"#c084fc"};
+
+let owned=new Set(); // indices
+
+function tier(n){return n>=7?3:n>=5?2:n>=3?1:0;}
+
+function computeSet(arr){
+  const specials=arr.filter(p=>p.cat==="Special");
+  const W=specials.length;
+  const base={};
+  MCATS.forEach(c=>base[c]=arr.filter(p=>p.cat===c).length);
+
+  const pow4W=Math.pow(4,W);
+  let bestBonus=-1,bestDist=new Array(W).fill(0);
+
+  for(let mask=0;mask<pow4W;mask++){
+    const dist=[];
+    let m=mask;
+    for(let i=0;i<W;i++){dist.push(m%4);m=Math.floor(m/4);}
+    const cnt=Object.assign({},base);
+    dist.forEach(ci=>cnt[MCATS[ci]]++);
+    const bonus=MCATS.reduce((s,c)=>s+tier(cnt[c]),0);
+    if(bonus>bestBonus){bestBonus=bonus;bestDist=dist.slice();}
+  }
+  if(bestBonus<0)bestBonus=0;
+
+  // rolling greedy benefit check
+  const roll=Object.assign({},base);
+  const wilds=specials.map((card,i)=>{
+    const ci=bestDist[i]||0;
+    const cat=MCATS[ci];
+    const before=tier(roll[cat]);
+    roll[cat]++;
+    return{card,cat,beneficial:tier(roll[cat])>before};
+  });
+
+  const final=Object.assign({},base);
+  bestDist.forEach(ci=>final[MCATS[ci]]++);
+
+  return{bonus:bestBonus,wilds,final,base,tiers:Object.fromEntries(MCATS.map(c=>[c,tier(final[c])]))};
+}
+
+function compute(){
+  const arr=PROPS.filter((_,i)=>owned.has(i));
+  const idKey=document.getElementById('id-sel').value;
+  const flex=parseFloat(document.getElementById('flex-i').value)||0;
+  const hflex=parseFloat(document.getElementById('hflex-i').value)||0;
+  const tadka=document.getElementById('tadka-cb').checked;
+
+  const basePP=arr.reduce((s,p)=>s+p.pp,0);
+
+  const tcnt={};
+  arr.forEach(p=>{if(p.cat!=='Special')tcnt[p.type]=(tcnt[p.type]||0)+1;});
+  const pairBonus=Object.values(tcnt).reduce((s,n)=>s+Math.max(0,n-1),0);
+  const pairLines=Object.entries(tcnt).filter(([,n])=>n>1).map(([t,n])=>`${t} ×${n} → +${n-1}`);
+
+  const setR=computeSet(arr);
+
+  const id=IDS[idKey];
+  let idAdj=0,idLines=[];
+  if(id){
+    const p2=arr.filter(p=>p.type===id.plus2).length;
+    const x2s=arr.filter(p=>p.type===id.x2).reduce((s,p)=>s+p.pp,0);
+    const m1=arr.filter(p=>p.type===id.m1).length;
+    idAdj=p2*2+x2s-m1;
+    if(p2>0)idLines.push(`+2 × ${p2} ${id.plus2} = +${p2*2}`);
+    if(x2s>0)idLines.push(`×2 ${id.x2} (${x2s} base PP) = +${x2s}`);
+    if(m1>0)idLines.push(`−1 × ${m1} ${id.m1} = −${m1}`);
+  }
+
+  const PP=basePP+pairBonus+setR.bonus+idAdj;
+  const tadkaBonus=tadka?3:0;
+  const total=PP+flex+hflex+tadkaBonus;
+  return{basePP,pairBonus,pairLines,setR,idAdj,idLines,PP,flex,hflex,tadka,tadkaBonus,total};
+}
+
+function fv(n){
+  const cls=n>0?'pos':n<0?'neg':'zer';
+  const s=n>0?`+${n}`:`${n}`;
+  return `<span class="bd-v ${cls}">${s}</span>`;
+}
+
+function renderBD(r){
+  const{basePP,pairBonus,pairLines,setR,idAdj,idLines,PP,flex,hflex,tadka,tadkaBonus,total}=r;
+  let h='';
+
+  h+=`<div class="bd-row"><span class="bd-key">Base PP</span>${fv(basePP)}</div>`;
+
+  h+=`<div class="bd-row"><span class="bd-key">Pair Bonus</span>${fv(pairBonus)}</div>`;
+  if(pairLines.length)h+=`<div class="bd-sub">${pairLines.map(l=>`<div class="bd-sub-ln">${l}</div>`).join('')}</div>`;
+
+  h+=`<div class="bd-row"><span class="bd-key">Category Set Bonus</span>${fv(setR.bonus)}</div>`;
+  let ss='';
+  MCATS.forEach(c=>{
+    const bc=setR.base[c],fc=setR.final[c],t=setR.tiers[c],wc=fc-bc;
+    ss+=`<div class="bd-sub-ln">${c}: ${bc}${wc>0?` + ${wc} wild`:''}  →  count ${fc}, tier ${t} (+${t})</div>`;
+  });
+  if(setR.wilds.length){
+    ss+=`<div class="bd-sub-ln" style="margin-top:4px;color:#777">Wilds assigned:</div>`;
+    setR.wilds.forEach(w=>{
+      if(w.beneficial)ss+=`<div class="bd-sub-ln" style="color:#c084fc">★ ${w.card.name} → ${w.cat}</div>`;
+      else ss+=`<div class="bd-sub-ln" style="color:#444">◇ ${w.card.name} → no beneficial placement</div>`;
+    });
+  }
+  h+=`<div class="bd-sub">${ss}</div>`;
+
+  h+=`<div class="bd-row"><span class="bd-key">Identity Adj.</span>${fv(idAdj)}</div>`;
+  if(idLines.length)h+=`<div class="bd-sub">${idLines.map(l=>`<div class="bd-sub-ln">${l}</div>`).join('')}</div>`;
+
+  h+=`<div class="bd-pp"><span>PP Subtotal</span><span>${PP}</span></div>`;
+
+  h+=`<div class="bd-row"><span class="bd-key">Flex</span>${fv(flex)}</div>`;
+  h+=`<div class="bd-row"><span class="bd-key">Hidden Flex</span>${fv(hflex)}</div>`;
+  h+=`<div class="bd-row"><span class="bd-key">Tadka Trophy${tadka?' ✓':''}</span>${fv(tadkaBonus)}</div>`;
+
+  h+=`<div class="bd-total"><span>TOTAL</span><span>${total}</span></div>`;
+  document.getElementById('breakdown').innerHTML=h;
+}
+
+function update(){
+  const r=compute();
+  document.getElementById('tot').textContent=r.total;
+  renderBD(r);
+  const id=IDS[document.getElementById('id-sel').value];
+  document.getElementById('id-note').textContent=id?id.note:'';
+  save();
+}
+
+function toggleCard(hd){
+  const body=hd.nextElementSibling;
+  const chev=hd.querySelector('.chev');
+  body.classList.toggle('hide');
+  chev.classList.toggle('open');
+}
+
+function toggleProp(idx){
+  owned.has(idx)?owned.delete(idx):owned.add(idx);
+  const cb=document.getElementById('cb'+idx);
+  const item=document.getElementById('pi'+idx);
+  if(cb)cb.checked=owned.has(idx);
+  if(item)item.classList.toggle('sel',owned.has(idx));
+  update();
+}
+
+function filterProps(){
+  const q=document.getElementById('search-inp').value.toLowerCase().trim();
+  PROPS.forEach((p,i)=>{
+    const el=document.getElementById('pi'+i);
+    if(!el)return;
+    const ok=!q||p.name.toLowerCase().includes(q)||p.type.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q);
+    el.classList.toggle('fhide',!ok);
+  });
+  document.querySelectorAll('.type-grp').forEach(g=>{
+    g.style.display=[...g.querySelectorAll('.prop-item')].some(e=>!e.classList.contains('fhide'))?'':'none';
+  });
+  document.querySelectorAll('.cat-sec').forEach(g=>{
+    g.style.display=[...g.querySelectorAll('.prop-item')].some(e=>!e.classList.contains('fhide'))?'':'none';
+  });
+}
+
+function toggleCat(id,arrowEl){
+  const el=document.getElementById(id);
+  el.classList.toggle('clps');
+  arrowEl.textContent=el.classList.contains('clps')?'▶':'▼';
+}
+
+function buildProps(){
+  const CATS=['Essential','Social','Commercial','Residential','Special'];
+  let h='';
+  CATS.forEach(cat=>{
+    const cp=PROPS.map((p,i)=>({...p,i})).filter(p=>p.cat===cat);
+    const types=[...new Set(cp.map(p=>p.type))];
+    const col=CCLR[cat];
+    const bid='cb-'+cat;
+    h+=`<div class="cat-sec">`;
+    h+=`<div class="cat-hd" onclick="toggleCat('${bid}',this.querySelector('.cat-arr'))">`;
+    h+=`<span class="cat-name" style="color:${col}">${cat}</span>`;
+    h+=`<span><span class="cat-cnt">${cp.length} cards</span><span class="cat-arr">▼</span></span>`;
+    h+=`</div><div class="cat-body" id="${bid}">`;
+    types.forEach(type=>{
+      const tp=cp.filter(p=>p.type===type);
+      h+=`<div class="type-grp"><div class="type-lbl">${type}</div>`;
+      tp.forEach(p=>{
+        const badge=p.cat==='Special'?'Wild':`${p.pp} PP`;
+        h+=`<div class="prop-item" id="pi${p.i}" onclick="toggleProp(${p.i})">`;
+        h+=`<input type="checkbox" id="cb${p.i}" onclick="event.stopPropagation()" onchange="toggleProp(${p.i})">`;
+        h+=`<span class="prop-name">${p.name}</span><span class="prop-badge">${badge}</span></div>`;
+      });
+      h+=`</div>`;
+    });
+    h+=`</div></div>`;
+  });
+  document.getElementById('prop-list').innerHTML=h;
+}
+
+function save(){
+  try{
+    localStorage.setItem('machaao1',JSON.stringify({
+      owned:[...owned],
+      id:document.getElementById('id-sel').value,
+      flex:document.getElementById('flex-i').value,
+      hflex:document.getElementById('hflex-i').value,
+      tadka:document.getElementById('tadka-cb').checked,
+    }));
+  }catch(e){}
+}
+
+function loadSaved(){
+  try{
+    const s=JSON.parse(localStorage.getItem('machaao1'));
+    if(!s)return;
+    owned=new Set(s.owned||[]);
+    const isel=document.getElementById('id-sel');
+    if(s.id)isel.value=s.id;
+    document.getElementById('flex-i').value=s.flex??0;
+    document.getElementById('hflex-i').value=s.hflex??0;
+    document.getElementById('tadka-cb').checked=!!s.tadka;
+    owned.forEach(i=>{
+      const cb=document.getElementById('cb'+i);
+      const item=document.getElementById('pi'+i);
+      if(cb)cb.checked=true;
+      if(item)item.classList.add('sel');
+    });
+  }catch(e){}
+}
+
+function resetAll(){
+  owned.clear();
+  document.getElementById('id-sel').value='None';
+  document.getElementById('flex-i').value='0';
+  document.getElementById('hflex-i').value='0';
+  document.getElementById('tadka-cb').checked=false;
+  document.getElementById('search-inp').value='';
+  PROPS.forEach((_,i)=>{
+    const cb=document.getElementById('cb'+i);
+    const item=document.getElementById('pi'+i);
+    if(cb)cb.checked=false;
+    if(item)item.classList.remove('sel','fhide');
+  });
+  document.querySelectorAll('.type-grp,.cat-sec').forEach(g=>g.style.display='');
+  try{localStorage.removeItem('machaao1');}catch(e){}
+  update();
+}
+
+buildProps();
+loadSaved();
+update();
+</script>
+</body>
+</html>
